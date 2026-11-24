@@ -289,3 +289,12 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
     cam->processMouse((float)xpos, (float)ypos);
 }
 
+
+void checkBoundaries (std::vector<Entity*> entities, Entity box){
+    
+}
+// inside this function I need to check the position of all the objects that are bouncing around 
+// and make sure all of them are within the boundaries of the boxed region.
+// These are the boundaries of the field of movement for the objects
+//      * First, I need to create the box itself. Doing this in the "Entity.h" file
+

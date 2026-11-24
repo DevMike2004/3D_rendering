@@ -70,6 +70,23 @@ class Entity {
                 return verts;
             }
 
+            std::vector<float> generateBoundary(unsigned int cubeSize, std::vector<float> position = {0, 0, 0}){
+                std::vector<float> cube;
+
+                this->position = position;
+                glm::vec3 pos = glm::make_vec3(position.data());
+
+                cube.reserve(24);
+
+                auto cubeRadius = cubeSize / 2;
+
+                auto startCorner = pos - static_cast<float>(cubeRadius);
+
+
+
+                return cube;
+            }
+
             std::vector<float> makeGrid(int cellsPerSide, float cellSize) {
                 std::vector<float> v;
                 float half = cellsPerSide * cellSize * 0.5f;
