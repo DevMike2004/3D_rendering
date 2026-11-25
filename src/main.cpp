@@ -33,6 +33,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 static void glfwErrorCallback(int code, const char* desc);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 void mouse_callback(GLFWwindow* window, double xoffset, double yoffset);
+std::vector<float> generateBoundaryVerts(float boundarySize);
 
 int main() {
 
@@ -94,6 +95,23 @@ int main() {
     Shader ourShader("shaders/vertexShader.vert",
                      "shaders/fragmentShader.frag");
 
+    std::vector<float> boundaryVertices = generateBoundaryVerts(50.0f);
+
+    std::vector<unsigned int> boundaryIndices= {
+        0, 1,
+        1, 2,
+        2, 3,
+        3, 0,
+        4, 5,
+        5, 6,
+        6, 7,
+        7, 4,
+        0, 4, 
+        1, 5,
+        2, 6, 
+        3, 7,
+    };
+
     const unsigned int segments = 64;
     // unit circle at the origin -- move/scale it with the model matrix
 
@@ -125,8 +143,8 @@ int main() {
 
 
     // vertex buffer and array objects
-    Entity sphere, sphere2, sphere3, mesh;
-    std::vector<Entity*> bodies = {&sphere, &sphere2, &sphere3}, entities = {&sphere, &sphere2, &sphere3, &mesh};
+    Entity sphere, sphere2, sphere3, mesh, boundary;
+    std::vector<Entity*> bodies = {&sphere, &sphere2, &sphere3}, entities = {&sphere, &sphere2, &sphere3, &mesh, &boundary};
 
     std::vector<float> sphereVerts = sphere.generateSphere(std::vector<float> {10.0f, 0.0f, 2.0f},
             0.1f, segments, 10.0f);
@@ -134,17 +152,19 @@ int main() {
             0.1f, segments, 10.0f);
     std::vector<float> sphereVerts3 = sphere3.generateSphere(std::vector<float> {4.0f, 5.0f, 3.0f},
             0.1f, segments, 10.0f);
-    std::vector<float> meshVerts = mesh.makeGrid(30.0f, 1.0f);
+    std::vector<float> meshVerts = mesh.makeGrid(20.0f, 5.0f);
 
     // generate the buffer objects
     sphere.genBufferObject(sphereVerts, GL_STATIC_DRAW, true, sphereIndices); //    | these 3 take in a EBO 
     sphere2.genBufferObject(sphereVerts2, GL_STATIC_DRAW, true, sphereIndices); //  | so the check is set to true
     sphere3.genBufferObject(sphereVerts3, GL_STATIC_DRAW, true, sphereIndices); //  | and I pass in indices vertex
                                                                                 
-    // Below doesn't need an EBO so I don't pass in indice vertex.
-    mesh.genBufferObject(meshVerts, GL_STATIC_DRAW, false);
 
-    const GLsizei vertexCount = (GLsizei)(sphereVerts.size() / 3);
+    // generate the boundary for the objects to bounce off 
+    boundary.genBufferObject(boundaryVertices, GL_STATIC_DRAW, true, boundaryIndices);
+                                                                                
+    // Below doesn't need an EBO so I don't pass in indice vertex or and EBO check bool (they both default to nothing.)
+    mesh.genBufferObject(meshVerts, GL_STATIC_DRAW);
 
     sphere2.setMass(10.0f);
 
@@ -195,8 +215,6 @@ int main() {
         ourShader.setMat4("view", view);
         ourShader.setMat4("projection", projection);
 
-        // the two return a struct that store the requires properties 
-        // and I call the dir and accel from that struct
 
         // Calculate Graivty and position of each entity present on the field
         for (Entity *object : bodies){
@@ -220,6 +238,9 @@ int main() {
         glBindVertexArray(mesh.VAO);
         glDrawArrays(GL_LINES, 0, meshVerts.size() / 3);
 
+        glBindVertexArray(boundary.VAO);
+        glDrawElements(GL_LINES, (GLsizei)boundaryIndices.size(), GL_UNSIGNED_INT, 0);
+
         ImGui::Begin("WINDOW TIME");
         ImGui::Text("Hi there floating balls of energy and mass!");
         ImGui::End();
@@ -236,7 +257,7 @@ int main() {
     ImGui::DestroyContext();
 
     // delete the buffers and arrays from memory for each entity being generated
-    // purely good practice. Don't actually need it
+    // because I hard coded the boundary vertex and element objects, they are separate
     for (auto e : entities){
         glDeleteVertexArrays(1, &e->VAO);
         glDeleteBuffers(1, &e->VBO);
@@ -272,6 +293,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
 //}
 
 
+// if an error, pass out the arg
 static void glfwErrorCallback(int code, const char* desc) {
     std::cerr << "GLFW error " << code << ": " << desc << std::endl;
 }
@@ -289,12 +311,25 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
     cam->processMouse((float)xpos, (float)ypos);
 }
 
+// Set the size of the boundary and then use that float to set the boundary vertices and pass it back
+std::vector<float> generateBoundaryVerts (float boundarySize){
+    return std::vector<float> {
+        boundarySize, boundarySize, boundarySize,
+        boundarySize, -boundarySize, boundarySize,
+        -boundarySize, -boundarySize, boundarySize,
+        -boundarySize, boundarySize, boundarySize,
 
-void checkBoundaries (std::vector<Entity*> entities, Entity box){
+        boundarySize, boundarySize, -boundarySize,
+        boundarySize, -boundarySize, -boundarySize,
+        -boundarySize, -boundarySize, -boundarySize,
+        -boundarySize, boundarySize, -boundarySize,
+    };
+}
+
+// I want to pass in a boundary entity that contains the vertices of the boundary
+// I need to use those vertices to check if objects are passing them
+// I then need to calculate the angle of approach of the object and then
+// move the object with a calculated force in the direction of the refraction angle
+void checkBoundaries (std::vector<Entity*> objects, Entity boundary){
     
 }
-// inside this function I need to check the position of all the objects that are bouncing around 
-// and make sure all of them are within the boundaries of the boxed region.
-// These are the boundaries of the field of movement for the objects
-//      * First, I need to create the box itself. Doing this in the "Entity.h" file
-

@@ -13,16 +13,18 @@ class Entity {
     public:
             unsigned int VAO, VBO, EBO = NAN, diameter = 0;
             bool VAOInitialized = false;
-            float mass = 0;
+            float mass = 0, accel = 0;
+
+            std::vector<float> boundary = {};
 
             glm::mat4 model = glm::mat4(1.0f);
             std::vector<float> position;
             glm::vec3 velocity = {0.0f, 0.0f, 0.0f};
-            float accel = 0;
+
 
             void genBufferObject(std::vector<float> verts, 
-                    GLenum usage, bool ElementBufferCheck, 
-                    std::vector<unsigned int> indices = std::vector<unsigned int> {0}){
+                    GLenum usage, bool ElementBufferCheck = false, 
+                    std::vector<unsigned int> indices = {}){
 
                 glGenVertexArrays(1, &VAO);
                 glGenBuffers(1, &VBO);
@@ -30,8 +32,6 @@ class Entity {
                 
                 glBindVertexArray(VAO);
 
-                glBindBuffer(GL_ARRAY_BUFFER, VBO);
-                
                 glBindBuffer(GL_ARRAY_BUFFER, VBO);
                 glBufferData(GL_ARRAY_BUFFER, verts.size() * sizeof(float), 
                         verts.data(), usage);
@@ -70,23 +70,6 @@ class Entity {
                 return verts;
             }
 
-            std::vector<float> generateBoundary(unsigned int cubeSize, std::vector<float> position = {0, 0, 0}){
-                std::vector<float> cube;
-
-                this->position = position;
-                glm::vec3 pos = glm::make_vec3(position.data());
-
-                cube.reserve(24);
-
-                auto cubeRadius = cubeSize / 2;
-
-                auto startCorner = pos - static_cast<float>(cubeRadius);
-
-
-
-                return cube;
-            }
-
             std::vector<float> makeGrid(int cellsPerSide, float cellSize) {
                 std::vector<float> v;
                 float half = cellsPerSide * cellSize * 0.5f;
@@ -95,9 +78,9 @@ class Entity {
                     float p = -half + i * cellSize;
 
                     // line parallel to Z
-                    v.insert(v.end(), { p, -3.0f, -half,   p, -3.0f,  half });
+                    v.insert(v.end(), { p, -50.0f, -half,   p, -50.0f,  half });
                     // line parallel to X
-                    v.insert(v.end(), { -half, -3.0f, p,   half, -3.0f, p });
+                    v.insert(v.end(), { -half, -50.0f, p,   half, -50.0f, p });
                 }
                 return v;
             }
@@ -128,6 +111,10 @@ class Entity {
 
                 pos = std::vector<float> {matrix[3][0], matrix[3][1], matrix[3][2]};
 
+            }
+
+            void setBoundary (std::vector<float> boundary){
+                this->boundary = boundary;
             }
 
             void setMass (float objectMass){
@@ -171,7 +158,6 @@ class Entity {
                 velocity[1] = velY;
                 velocity[2] = velZ;
             }
-
 
 };
 // functions to orbit around a spot in space
