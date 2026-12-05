@@ -103,6 +103,13 @@ class Entity {
                 }
             }
 
+            void printPosition(){
+                for (auto pos : this->position){
+                    std::cout << pos;
+                };
+                std::cout << std::endl;
+            }
+
             void getPosAfterTranslation(glm::vec3 translationVector, glm::mat4 &matrix) {
                 std::vector<float> translation {translationVector.x, translationVector.y, translationVector.z};
 

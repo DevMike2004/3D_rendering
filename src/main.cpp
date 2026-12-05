@@ -33,7 +33,6 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 static void glfwErrorCallback(int code, const char* desc);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 void mouse_callback(GLFWwindow* window, double xoffset, double yoffset);
-std::vector<float> generateBoundaryVerts(float boundarySize);
 
 struct Boundary {
     std::vector<float> verts;
@@ -41,7 +40,8 @@ struct Boundary {
     float size;
 };
 
-void processCollisions(std::vector<Entity*> entities, Boundary boundary);
+std::vector<float> generateBoundaryVerts(float boundarySize, Boundary& boundary);
+void processCollision(Entity* e, Boundary boundary);
 
 int main() {
 
@@ -104,7 +104,7 @@ int main() {
                      "shaders/fragmentShader.frag");
 
     Boundary cube;
-    cube.verts = generateBoundaryVerts(50.0f);
+    cube.verts = generateBoundaryVerts(10.0f, cube);
 
     cube.indices = {
         0, 1,
@@ -153,7 +153,9 @@ int main() {
 
     // vertex buffer and array objects
     Entity sphere, sphere2, sphere3, mesh, boundary;
-    std::vector<Entity*> bodies = {&sphere, &sphere2, &sphere3}, entities = {&sphere, &sphere2, &sphere3, &mesh, &boundary};
+    //std::vector<Entity*> bodies = {&sphere, &sphere2, &sphere3};
+    std::vector<Entity*> bodies = {&sphere};
+    std::vector<Entity*> entities = {&sphere, &sphere2, &sphere3, &mesh, &boundary};
 
     std::vector<float> sphereVerts = sphere.generateSphere(std::vector<float> {10.0f, 0.0f, 2.0f},
             0.1f, segments, 10.0f);
@@ -181,6 +183,7 @@ int main() {
     // I want them to be small to create a reference point of attraction for the object bring effected
     sphere.model = glm::translate(sphere.model, glm::make_vec3(sphere.position.data()));
     sphere.setMass(20.0f);
+    sphere.setVelocity(28.0f, 10.0f, 15.0f);
 
     sphere3.model = glm::translate(sphere3.model, glm::make_vec3(sphere3.position.data()));
     sphere3.setMass(4.0f);
@@ -237,6 +240,7 @@ int main() {
             object->model = glm::translate(glm::mat4(1.0f), glm::make_vec3(object->position.data()));
 
             ourShader.setMat4("model", object->model);
+            processCollision(object, cube);
             glBindVertexArray(object->VAO);
             glDrawElements(GL_TRIANGLES, (GLsizei)sphereIndices.size(), GL_UNSIGNED_INT, 0);
         }
@@ -249,8 +253,6 @@ int main() {
 
         glBindVertexArray(boundary.VAO);
         glDrawElements(GL_LINES, (GLsizei)cube.indices.size(), GL_UNSIGNED_INT, 0);
-
-        processCollisions(bodies, cube);
 
         ImGui::Begin("WINDOW TIME");
         ImGui::Text("Hi there floating balls of energy and mass!");
@@ -323,7 +325,9 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
 }
 
 // Set the size of the boundary and then use that float to set the boundary vertices and pass it back
-std::vector<float> generateBoundaryVerts (float boundarySize){
+std::vector<float> generateBoundaryVerts (float boundarySize, Boundary& boundary){
+    boundary.size = boundarySize;
+
     return std::vector<float> {
         boundarySize, boundarySize, boundarySize,
         boundarySize, -boundarySize, boundarySize,
@@ -337,26 +341,16 @@ std::vector<float> generateBoundaryVerts (float boundarySize){
     };
 }
 
-void processCollisions(std::vector<Entity*> entities, Boundary boundary){
-    // iterate through each object
-    for (auto *e : entities){
-        // iterate through each axis
-        for (int i = 0; i < 3; ++i){
-            
-            // check the max boundary axis
-            if (e->position[i] + e->radius >= boundary.size){
-                if (e->velocity[i] > 0) {
-                    e->velocity[i] = -e->velocity[i];
-                }
-            }
-            // check the min boundary axis
-            if (e->position[i] - e->radius <= -boundary.size){
-                if (e->velocity[i] < 0){
-                    e->velocity[i] = -e->velocity[i];
-                }
-            }
-        };
-    };
+void processCollision(Entity* e, Boundary boundary){
+    // iterate through each axis
+    for (int i = 0; i < 3; ++i){
+        if ( (e->position[i] + e->radius) >= boundary.size && e->velocity[i] > 0){
+            e->velocity[i] = -e->velocity[i];
+        }
+        else if ( (e->position[i] - e->radius) <= -boundary.size && e->velocity[i] < 0){
+            e->velocity[i] = -e->velocity[i];
+        }else std::cout << "false" << std::endl;
+    }
 }
 
 void calcObjectCollisions (std::vector<float> entities){
