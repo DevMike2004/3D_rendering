@@ -11,9 +11,9 @@
 class Entity {
 
     public:
-            unsigned int VAO, VBO, EBO = NAN, diameter = 0;
+            unsigned int VAO, VBO, EBO = NAN;
             bool VAOInitialized = false;
-            float mass = 0, accel = 0;
+            float mass = 0, accel = 0, radius;
 
             std::vector<float> boundary = {};
 
@@ -48,6 +48,7 @@ class Entity {
 
             std::vector<float> generateSphere(std::vector<float> position, float radius, int segments, float objectMass) {
                 
+                this->radius = radius;
                 this->position = position;
 
                 std::vector<float> verts;
@@ -110,7 +111,6 @@ class Entity {
                 matrix = glm::translate(matrix, glm::make_vec3(pos.data()));
 
                 pos = std::vector<float> {matrix[3][0], matrix[3][1], matrix[3][2]};
-
             }
 
             void setBoundary (std::vector<float> boundary){
