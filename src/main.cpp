@@ -35,6 +35,14 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 void mouse_callback(GLFWwindow* window, double xoffset, double yoffset);
 std::vector<float> generateBoundaryVerts(float boundarySize);
 
+struct Boundary {
+    std::vector<float> verts;
+    std::vector<unsigned int> indices;
+    float size;
+};
+
+void processCollisions(std::vector<Entity*> entities, Boundary boundary);
+
 int main() {
 
     glfwSetErrorCallback(glfwErrorCallback);
@@ -95,9 +103,10 @@ int main() {
     Shader ourShader("shaders/vertexShader.vert",
                      "shaders/fragmentShader.frag");
 
-    std::vector<float> boundaryVertices = generateBoundaryVerts(50.0f);
+    Boundary cube;
+    cube.verts = generateBoundaryVerts(50.0f);
 
-    std::vector<unsigned int> boundaryIndices= {
+    cube.indices = {
         0, 1,
         1, 2,
         2, 3,
@@ -161,7 +170,7 @@ int main() {
                                                                                 
 
     // generate the boundary for the objects to bounce off 
-    boundary.genBufferObject(boundaryVertices, GL_STATIC_DRAW, true, boundaryIndices);
+    boundary.genBufferObject(cube.verts, GL_STATIC_DRAW, true, cube.indices);
                                                                                 
     // Below doesn't need an EBO so I don't pass in indice vertex or and EBO check bool (they both default to nothing.)
     mesh.genBufferObject(meshVerts, GL_STATIC_DRAW);
@@ -239,7 +248,9 @@ int main() {
         glDrawArrays(GL_LINES, 0, meshVerts.size() / 3);
 
         glBindVertexArray(boundary.VAO);
-        glDrawElements(GL_LINES, (GLsizei)boundaryIndices.size(), GL_UNSIGNED_INT, 0);
+        glDrawElements(GL_LINES, (GLsizei)cube.indices.size(), GL_UNSIGNED_INT, 0);
+
+        processCollisions(bodies, cube);
 
         ImGui::Begin("WINDOW TIME");
         ImGui::Text("Hi there floating balls of energy and mass!");
@@ -326,10 +337,28 @@ std::vector<float> generateBoundaryVerts (float boundarySize){
     };
 }
 
-// I want to pass in a boundary entity that contains the vertices of the boundary
-// I need to use those vertices to check if objects are passing them
-// I then need to calculate the angle of approach of the object and then
-// move the object with a calculated force in the direction of the refraction angle
-void checkBoundaries (std::vector<Entity*> objects, Entity boundary){
+void processCollisions(std::vector<Entity*> entities, Boundary boundary){
+    // iterate through each object
+    for (auto *e : entities){
+        // iterate through each axis
+        for (int i = 0; i < 3; ++i){
+            
+            // check the max boundary axis
+            if (e->position[i] + e->radius >= boundary.size){
+                if (e->velocity[i] > 0) {
+                    e->velocity[i] = -e->velocity[i];
+                }
+            }
+            // check the min boundary axis
+            if (e->position[i] - e->radius <= -boundary.size){
+                if (e->velocity[i] < 0){
+                    e->velocity[i] = -e->velocity[i];
+                }
+            }
+        };
+    };
+}
+
+void calcObjectCollisions (std::vector<float> entities){
     
 }
