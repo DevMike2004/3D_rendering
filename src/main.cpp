@@ -153,16 +153,15 @@ int main() {
 
     // vertex buffer and array objects
     Entity sphere, sphere2, sphere3, mesh, boundary;
-    //std::vector<Entity*> bodies = {&sphere, &sphere2, &sphere3};
-    std::vector<Entity*> bodies = {&sphere};
+    std::vector<Entity*> bodies = {&sphere, &sphere2, &sphere3};
     std::vector<Entity*> entities = {&sphere, &sphere2, &sphere3, &mesh, &boundary};
 
     std::vector<float> sphereVerts = sphere.generateSphere(std::vector<float> {10.0f, 0.0f, 2.0f},
-            0.1f, segments, 10.0f);
+            0.5f, segments, 10.0f);
     std::vector<float> sphereVerts2 = sphere2.generateSphere(std::vector<float> {5.0f, 0.0f, 5.0f},
-            0.1f, segments, 10.0f);
+            0.5f, segments, 10.0f);
     std::vector<float> sphereVerts3 = sphere3.generateSphere(std::vector<float> {4.0f, 5.0f, 3.0f},
-            0.1f, segments, 10.0f);
+            0.5f, segments, 10.0f);
     std::vector<float> meshVerts = mesh.makeGrid(20.0f, 5.0f);
 
     // generate the buffer objects
@@ -182,11 +181,13 @@ int main() {
     // model for the attractor spheres
     // I want them to be small to create a reference point of attraction for the object bring effected
     sphere.model = glm::translate(sphere.model, glm::make_vec3(sphere.position.data()));
-    sphere.setMass(20.0f);
+    sphere.setMass(200.0f);
     sphere.setVelocity(28.0f, 10.0f, 15.0f);
 
+    sphere2.setMass(500.0f);
+
     sphere3.model = glm::translate(sphere3.model, glm::make_vec3(sphere3.position.data()));
-    sphere3.setMass(4.0f);
+    sphere3.setMass(1000.0f);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -342,13 +343,14 @@ std::vector<float> generateBoundaryVerts (float boundarySize, Boundary& boundary
 }
 
 void processCollision(Entity* e, Boundary boundary){
+    float restForce = 0.85f;
     // iterate through each axis
     for (int i = 0; i < 3; ++i){
         if ( (e->position[i] + e->radius) >= boundary.size && e->velocity[i] > 0){
-            e->velocity[i] = -e->velocity[i];
+            e->velocity[i] = restForce * -e->velocity[i];
         }
         else if ( (e->position[i] - e->radius) <= -boundary.size && e->velocity[i] < 0){
-            e->velocity[i] = -e->velocity[i];
+            e->velocity[i] = restForce * -e->velocity[i];
         }else std::cout << "false" << std::endl;
     }
 }
