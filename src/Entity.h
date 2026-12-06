@@ -46,8 +46,11 @@ class Entity {
                 glEnableVertexAttribArray(0);
             }
 
-            std::vector<float> generateSphere(std::vector<float> position, float radius, int segments, float objectMass) {
+            std::vector<float> generateSphere(std::vector<float> position, float radius, int segments, float objectMass = 1.0f) {
                 
+                // make sure mass isn't 0 (for collision detection formula error checking)
+                objectMass == 0.0f ? mass = 1.0f : mass = objectMass;
+
                 this->radius = radius;
                 this->position = position;
 
@@ -66,8 +69,6 @@ class Entity {
                         verts.push_back(height);
                     }
                 }
-                mass = objectMass;
-
                 return verts;
             }
 

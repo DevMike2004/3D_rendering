@@ -5,7 +5,7 @@
 class Camera {
     public: 
 
-        glm::vec3 cameraPos   = glm::vec3(0.0f, 0.0f, 3.0f);
+        glm::vec3 cameraPos   = glm::vec3(0.0f, 0.0f, 40.0f);
         glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
         glm::vec3 cameraUp    = glm::vec3(0.0f, 1.0f, 0.0f);
 
@@ -41,7 +41,7 @@ class Camera {
                 glfwSetWindowShouldClose(window, true);
 
             // scale by deltaTime so speed doesn't depend on framerate
-            const float cameraSpeed = 5.0f * deltaTime;
+            const float cameraSpeed = 20.0f * deltaTime;
 
             if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
                 cameraPos += cameraSpeed * cameraFront;
